@@ -1,0 +1,20 @@
+--cpu Cortex-M0
+".\objects\ad.o"
+".\objects\buttons.o"
+".\objects\leds.o"
+".\objects\main.o"
+".\objects\usart2.o"
+".\objects\watchdog.o"
+".\objects\apa102c.o"
+".\objects\i2c1.o"
+".\objects\oled.o"
+".\objects\spi1.o"
+".\objects\circularbuffer.o"
+".\objects\esp32c3.o"
+".\objects\usart1.o"
+".\objects\game.o"
+".\objects\startup_stm32f091xc.o"
+".\objects\system_stm32f0xx.o"
+--ro-base 0x08000000 --entry 0x08000000 --rw-base 0x20000000 --entry Reset_Handler --first __Vectors --strict --summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
+--info sizes --info totals --info unused --info veneers
+--list ".\Listings\tutorial.map" -o .\Objects\tutorial.axf
