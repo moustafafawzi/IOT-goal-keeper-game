@@ -1,140 +1,139 @@
-# Voetbal Game op STM32F091RC
+# IoT Goalkeeper Game on STM32F091RC
 
-Dit project is een embedded voetbalspel voor de **STM32F091RC / Nucleo-F091RC**. Het spel wordt weergegeven op een **SSD1306 OLED-scherm** en gebruikt knoppen om een keeper te besturen. Wanneer de keeper een bal tegenhoudt, wordt de score via **MQTT** gepubliceerd met behulp van een **ESP32-C3 WiFi-module**.
+This project is an embedded goalkeeper game developed for the **STM32F091RC / Nucleo-F091RC** board. The game is displayed on an **SSD1306 OLED screen** and uses push buttons to control a goalkeeper. When the goalkeeper saves the ball, the score is published over **MQTT** using an **ESP32-C3 WiFi module**.
 
-## Inhoud
+## Table of Contents
 
-- [Beschrijving](#beschrijving)
-- [Functionaliteiten](#functionaliteiten)
-- [Gebruikte hardware](#gebruikte-hardware)
-- [Gebruikte software](#gebruikte-software)
-- [Projectstructuur](#projectstructuur)
-- [Besturing](#besturing)
+- [Description](#description)
+- [Features](#features)
+- [Hardware Used](#hardware-used)
+- [Software Used](#software-used)
+- [Project Structure](#project-structure)
+- [Controls](#controls)
 - [MQTT](#mqtt)
-- [Project openen en flashen](#project-openen-en-flashen)
-- [Belangrijke opmerking over credentials](#belangrijke-opmerking-over-credentials)
-- [Auteur](#auteur)
+- [How to Open and Flash the Project](#how-to-open-and-flash-the-project)
+- [Important Note About Credentials](#important-note-about-credentials)
+- [Author](#author)
 
-## Beschrijving
+## Description
 
-Het spel simuleert een eenvoudige voetbalkeeper-game op een OLED-scherm. De bal wordt vanuit de rechterkant van het scherm richting de keeper geschoten. De speler bestuurt de keeper met twee knoppen en probeert de bal tegen te houden.
+The game simulates a simple football goalkeeper game on an OLED display. A ball moves from the right side of the screen toward the goalkeeper. The player controls the goalkeeper using two push buttons and tries to stop the ball.
 
-Bij elke redding wordt de teller verhoogd en wordt de nieuwe score gepubliceerd via MQTT. Hierdoor kan de score extern opgevolgd worden, bijvoorbeeld via een MQTT-client, dashboard of IoT-platform.
+Each successful save increases the score counter. The updated score is then published via MQTT, allowing it to be monitored externally using an MQTT client, dashboard, or IoT platform.
 
-## Functionaliteiten
+## Features
 
-- Voetbalspel op een 128x64 OLED-scherm.
-- Keeper beweegt omhoog en omlaag via drukknoppen.
-- Bal beweegt met horizontale en verticale snelheid.
-- Botsing met de keeper wordt gedetecteerd.
-- Score wordt bijgehouden als aantal reddingen.
-- Score wordt gepubliceerd via MQTT in JSON-formaat.
-- Pauzefunctie via de user button.
-- Communicatie met ESP32-C3 via AT-commando's.
-- Debug-output via USART2, bijvoorbeeld naar PuTTY.
-- Gebruik van een circulaire buffer voor betrouwbare seriële ontvangst.
+- Football goalkeeper game on a 128x64 OLED display.
+- Goalkeeper movement using push buttons.
+- Ball movement with horizontal and vertical speed.
+- Collision detection between the ball and the goalkeeper.
+- Score tracking based on the number of saves.
+- Score publishing via MQTT in JSON format.
+- Pause and resume functionality using the user button.
+- Communication with the ESP32-C3 module using AT commands.
+- Debug output via USART2, for example to PuTTY.
+- Circular buffer implementation for reliable serial data reception.
 
-## Gebruikte hardware
+## Hardware Used
 
 - STM32F091RC / Nucleo-F091RC
-- ESP32-C3 WiFi-module
-- SSD1306 OLED-scherm via I2C
-- Drukknoppen voor besturing
-- Eventueel PuTTY of een andere seriële monitor voor debug-output
+- ESP32-C3 WiFi module
+- SSD1306 OLED display using I2C
+- Push buttons for game control
+- Optional serial monitor, such as PuTTY, for debug output
 
-## Gebruikte software
+## Software Used
 
 - Keil µVision
-- C, register-level STM32-code
-- Geen HAL/CubeMX-project
-- MQTT-broker
-- Seriële terminal, bijvoorbeeld PuTTY
+- C with register-level STM32 programming
+- MQTT broker
+- Serial terminal, such as PuTTY
 
-## Projectstructuur
+## Project Structure
 
 ```text
 voetbal game/
-├── main.c              # Startpunt van het programma
-├── game.c / game.h     # Spellogica, keeper, bal, score en tekenfuncties
-├── buttons.c / .h      # Inlezen van drukknoppen
-├── leds.c / .h         # LED-aansturing
-├── oled.c / .h         # OLED/SSD1306-aansturing
-├── i2c1.c / .h         # I2C-communicatie
-├── spi1.c / .h         # SPI-communicatie
-├── usart1.c / .h       # Communicatie met ESP32-C3
-├── usart2.c / .h       # Debug-output naar seriële monitor
-├── esp32c3.c / .h      # ESP32-C3 AT-commando's, WiFi en MQTT
-├── circularBuffer.c/.h # Circulaire buffer voor seriële data
-├── watchdog.c / .h     # Watchdog-functionaliteit
-├── wifi.h              # WiFi- en MQTT-instellingen
-└── tutorial.uvprojx    # Keil µVision projectbestand
+├── main.c              # Main entry point of the program
+├── game.c / game.h     # Game logic, goalkeeper, ball, score and drawing functions
+├── buttons.c / .h      # Push button input handling
+├── leds.c / .h         # LED control
+├── oled.c / .h         # OLED/SSD1306 display control
+├── i2c1.c / .h         # I2C communication
+├── spi1.c / .h         # SPI communication
+├── usart1.c / .h       # Communication with the ESP32-C3 module
+├── usart2.c / .h       # Debug output to a serial monitor
+├── esp32c3.c / .h      # ESP32-C3 AT commands, WiFi and MQTT handling
+├── circularBuffer.c/.h # Circular buffer for serial data
+├── watchdog.c / .h     # Watchdog functionality
+├── wifi.h              # WiFi and MQTT settings
+└── tutorial.uvprojx    # Keil µVision project file
 ```
 
-## Besturing
+## Controls
 
-| Knop | Functie |
+| Button | Function |
 |---|---|
-| SW1 | Keeper omhoog bewegen |
-| SW2 | Keeper omlaag bewegen |
-| User Button | Spel pauzeren of hervatten |
+| SW1 | Move the goalkeeper up |
+| SW2 | Move the goalkeeper down |
+| User Button | Pause or resume the game |
 
 ## MQTT
 
-Wanneer de speler een bal redt, wordt de score gepubliceerd als JSON-payload:
+When the player saves the ball, the score is published as a JSON payload:
 
 ```json
 {"saves": 1}
 ```
 
-Het gebruikte topic staat ingesteld in `wifi.h`:
+The MQTT topic is configured in `wifi.h`:
 
 ```c
 #define MQTT_PUB_TOPIC ".../voetbal/score"
 ```
 
-De MQTT-connectie wordt tijdens het opstarten opgezet nadat de ESP32-C3 via AT-commando's gecontroleerd en gereset werd.
+The MQTT connection is established during startup after the ESP32-C3 has been checked and reset using AT commands.
 
-## Project openen en flashen
+## How to Open and Flash the Project
 
-1. Clone of download deze repository.
-2. Open het projectbestand `tutorial.uvprojx` in **Keil µVision**.
-3. Controleer de WiFi- en MQTT-instellingen in `wifi.h`.
-4. Bouw het project.
-5. Flash het programma naar de STM32F091RC / Nucleo-F091RC.
-6. Open eventueel PuTTY om debugberichten via USART2 te bekijken.
-7. Start het bord opnieuw op.
+1. Clone or download this repository.
+2. Open the project file `tutorial.uvprojx` in **Keil µVision**.
+3. Check the WiFi and MQTT settings in `wifi.h`.
+4. Build the project.
+5. Flash the program to the STM32F091RC / Nucleo-F091RC board.
+6. Optionally open PuTTY or another serial monitor to view debug messages via USART2.
+7. Restart the board.
 
-Bij het opstarten voert het programma de volgende stappen uit:
+During startup, the program performs the following steps:
 
-1. Initialisatie van klok, knoppen, LED's, USART, I2C en OLED.
-2. Controle van de ESP32-C3 met het `AT`-commando.
-3. Reset van de ESP32-C3 en wachten op `ready`.
-4. Verbinden met WiFi.
-5. Verbinden met de MQTT-broker.
-6. Publiceren van de beginstand.
-7. Starten van de spellus.
+1. Initializes the clock, buttons, LEDs, USART, I2C and OLED display.
+2. Checks the ESP32-C3 module using the `AT` command.
+3. Resets the ESP32-C3 and waits for the `ready` response.
+4. Connects to WiFi.
+5. Connects to the MQTT broker.
+6. Publishes the initial score.
+7. Starts the game loop.
 
-## Belangrijke opmerking over credentials
+## Important Note About Credentials
 
-Zet persoonlijke gegevens zoals WiFi-wachtwoorden, MQTT-gebruikersnamen en MQTT-wachtwoorden best **niet publiek op GitHub**.
+Do **not** publish personal data such as WiFi passwords, MQTT usernames or MQTT passwords on GitHub.
 
-Een betere aanpak is om een voorbeeldbestand te gebruiken, bijvoorbeeld:
+A better approach is to use an example file, for example:
 
 ```c
 // wifi.example.h
-#define WIFI_SSID        "jouw_wifi_naam"
-#define WIFI_PWD         "jouw_wifi_wachtwoord"
-#define MQTT_PUB_TOPIC   "jouw/topic"
-#define MQTT_BROKER_ADDRESS "broker_adres"
-#define MQTT_PORT        1883
-#define MQTT_USER        "jouw_gebruiker"
-#define MQTT_PWD         "jouw_wachtwoord"
-#define MQTT_CLIENT_ID   "STM32_client"
+#define WIFI_SSID           "your_wifi_name"
+#define WIFI_PWD            "your_wifi_password"
+#define MQTT_PUB_TOPIC      "your/topic"
+#define MQTT_BROKER_ADDRESS "broker_address"
+#define MQTT_PORT           1883
+#define MQTT_USER           "your_username"
+#define MQTT_PWD            "your_password"
+#define MQTT_CLIENT_ID      "STM32_client"
 ```
 
-Daarna kan je je echte `wifi.h` toevoegen aan `.gitignore`, zodat deze niet mee geüpload wordt naar GitHub.
+You can then add the real `wifi.h` file to `.gitignore`, so it will not be uploaded to GitHub.
 
-Voorbeeld `.gitignore`:
+Example `.gitignore`:
 
 ```gitignore
 # Keil build output
@@ -150,10 +149,10 @@ Listings/
 *.lnp
 *.dep
 
-# Persoonlijke instellingen
+# Personal settings
 wifi.h
 ```
 
-## Auteur
+## Author
 
-Gemaakt door **Mustafa Fawzi** als embedded/IoT-project met de STM32F091RC.
+Created by **Mustafa Fawzi** as an embedded IoT project using the STM32F091RC.
